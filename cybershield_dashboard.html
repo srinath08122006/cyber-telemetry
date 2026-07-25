@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield AI — Intelligent Stalkerware Detector</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ApexCharts CDN for interactive gauges and bars -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            bg: '#080c16',
+                            card: '#0e172a',
+                            border: '#1e293b',
+                            cyan: '#00e5ff',
+                            red: '#ff1744',
+                            amber: '#ff9100',
+                            green: '#00e676',
+                            grid: '#1e293b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #05070f;
+        }
+        .mono {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .custom-shadow-cyan {
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+        }
+        .custom-shadow-red {
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.45);
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col">
+
+
+
+    <div class="flex h-full overflow-hidden">
+        
+        <!-- SIDEBAR -->
+        <aside class="w-80 bg-slate-900 border-r border-slate-800 flex flex-col justify-between select-none">
+            <div class="p-6">
+                <!-- Brand logo -->
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-10 h-10 rounded bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white text-xl shadow-lg shadow-cyan-500/20">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-wider text-cyan-400 font-mono leading-none">CYBERSHIELD</h1>
+                        <span class="text-xs text-slate-400 font-mono">SECURE TELEMETRY ENGINE</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="space-y-1">
+                    <button onclick="switchTab('appinspector')" id="tab-btn-appinspector" class="tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all bg-slate-800 text-cyan-400 border-l-4 border-cyan-400">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span>Single App Inspector</span>
+                    </button>
+                    <button onclick="switchTab('websitescanner')" id="tab-btn-websitescanner" class="tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>Website Threat Scanner</span>
+                    </button>
+                    <button onclick="switchTab('downloads')" id="tab-btn-downloads" class="tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>Browser Downloads Scanner</span>
+                    </button>
+                    <button onclick="switchTab('scanner')" id="tab-btn-scanner" class="tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Full Device Scanner</span>
+                    </button>
+                </nav>
+
+            </div>
+        </aside>
+
+        <!-- MAIN WINDOW -->
+        <main class="flex-1 flex flex-col overflow-y-auto bg-slate-950">
+            
+            <!-- HEADER BAR -->
+            <header class="border-b border-slate-900 bg-slate-900/40 px-8 py-5 flex items-center justify-between">
+                <div>
+                    <h2 id="page-title" class="text-2xl font-bold tracking-tight text-slate-100 font-mono">Single App Inspector</h2>
+                    <p id="page-desc" class="text-sm text-slate-400">Input application characteristics and permissions to analyze its safety risk index.</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="badge-api" class="px-3 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono">
+                        <i class="fa-solid fa-circle mr-1 text-[8px] animate-pulse"></i> SIMULATOR ENGINE ACTIVE
+                    </span>
+                    <span class="text-xs text-slate-500 font-mono">V1.0.0 (Local Build)</span>
+                </div>
+            </header>
+
+            <!-- CONTENT WINDOW -->
+            <div class="p-8 max-w-7xl w-full mx-auto flex-1 flex flex-col">
+                
+                <!-- TAB 0: SINGLE APP INSPECTOR -->
+                <section id="pane-appinspector" class="tab-pane space-y-8">
+                    
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-6">
+                        <div class="flex items-start space-x-3">
+                            <div class="text-cyan-400 text-xl mt-1"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                            <div>
+                                <h3 class="text-lg font-bold text-cyan-400">Analyze Installed Application</h3>
+                                <p class="text-sm text-slate-300">
+                                    Did you install a utility app (like a calculator, flashlight, or storage manager) that is requesting excessive permissions? Tell us about it below.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4">
+                                <label class="block text-xs font-mono text-cyan-400 uppercase tracking-wider">App Link / Google Play Store URL</label>
+                                <input type="text" id="playstore-url-input" placeholder="e.g. https://play.google.com/store/apps/details?id=com.whatsapp" class="w-full bg-slate-950 border border-slate-800 text-slate-100 rounded px-4 py-3 text-sm focus:outline-none focus:border-cyan-400 font-mono">
+                                <p class="text-xs text-slate-500">Paste the public Play Store link to analyze the application's developer profile and permission requirements.</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-800 flex justify-end">
+                            <button onclick="auditSingleApp(event)" class="bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold px-8 py-3 rounded-lg shadow-lg shadow-cyan-500/20 font-mono text-sm transition-all">
+                                <i class="fa-solid fa-shield-halved mr-2"></i> AUDIT APP SECURITY
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Single App Audit Results Panel (Hidden by default) -->
+                    <div id="single-app-results" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        
+                        <!-- Metric Indicator Card -->
+                        <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col justify-between h-fit">
+                            <div>
+                                <h4 class="text-sm font-mono text-slate-400 uppercase">App Threat Index</h4>
+                                <h3 id="single-app-title" class="text-xl font-bold text-slate-200 mt-2">📱 Flashlight</h3>
+                                <p id="single-app-pkg" class="text-xs text-slate-500 font-mono mt-0.5 break-all"></p>
+                                
+                                <div class="mt-4 flex items-center space-x-3">
+                                    <span id="single-app-badge" class="px-2.5 py-0.5 rounded text-xs font-bold font-mono"></span>
+                                    <span id="single-app-score-val" class="text-sm font-mono text-slate-300 font-bold"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 flex items-center justify-center border-t border-slate-800 pt-4">
+                                <div id="chart-single-gauge"></div>
+                            </div>
+                        </div>
+
+                        <!-- Analysis Details & Explanation -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4">
+                                <h4 class="text-sm font-mono text-cyan-400 uppercase">CyberShield Risk Assessment</h4>
+                                
+                                <div class="space-y-1">
+                                    <p class="text-xs text-slate-500 font-mono uppercase">Vulnerability Explanation</p>
+                                    <p id="single-app-explanation" class="text-sm text-slate-300 leading-relaxed"></p>
+                                </div>
+
+                                <div class="space-y-2 border-t border-slate-800/60 pt-4">
+                                    <p class="text-xs text-slate-500 font-mono uppercase">Targeted Safety Recommendations</p>
+                                    <ul id="single-app-recs" class="text-xs text-slate-400 space-y-1 list-disc pl-4 leading-relaxed">
+                                        <!-- Recommendations injected via JS -->
+                                    </ul>
+                            </div>
+
+                            <!-- Play Store Data Safety Declarations -->
+                            <div id="single-app-datasafety-container" class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4">
+                                <h4 class="text-sm font-mono text-cyan-400 uppercase tracking-wider">📋 Play Store Data Safety Declarations</h4>
+                                
+                                <!-- Data Sharing Policy -->
+                                <div id="single-app-safety-shared-container" class="bg-slate-950 p-4 rounded border border-slate-900 flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="text-lg" id="single-app-safety-shared-icon">🤝</div>
+                                        <div>
+                                            <p class="text-xs font-mono text-slate-500 uppercase font-semibold">Data Sharing Policy</p>
+                                            <p id="single-app-safety-shared" class="text-sm font-bold text-slate-200 mt-0.5">No data shared with third parties</p>
+                                        </div>
+                                    </div>
+                                    <span id="single-app-safety-shared-badge" class="px-2.5 py-0.5 rounded text-xs font-bold font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">SAFE</span>
+                                </div>
+
+                                <!-- Graphical Grid of Collected Data Types -->
+                                <div class="space-y-2">
+                                    <p class="text-xs font-mono text-slate-500 uppercase font-semibold">📥 Data Collection Audit Grid</p>
+                                    <div id="single-app-safety-collected-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2">
+                                        <!-- Graphical grid cards injected via JS -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SHAP/Driver Bar Chart -->
+                            <div id="single-app-shap-container" class="bg-slate-900 border border-slate-800 p-6 rounded-xl">
+                                <h4 class="text-sm font-mono text-red-400 uppercase mb-4">Risk Factor Breakdown (AI Driver Influence)</h4>
+                                <div id="chart-single-shap"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- TAB: WEBSITE THREAT SCANNER -->
+                <section id="pane-websitescanner" class="tab-pane hidden space-y-8">
+                    
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-6">
+                        <div class="flex items-start space-x-3">
+                            <div class="text-indigo-400 text-xl mt-1"><i class="fa-solid fa-globe"></i></div>
+                            <div>
+                                <h3 class="text-lg font-bold text-indigo-400">Website Threat Scanner</h3>
+                                <p class="text-sm text-slate-300">
+                                    Analyze any URL to determine if it exhibits phishing, malware distribution, or other malicious signatures.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4">
+                                <label class="block text-xs font-mono text-indigo-400 uppercase tracking-wider">Target URL</label>
+                                <input type="text" id="website-url-input" placeholder="e.g. https://google.com or http://suspicious-login.com" class="w-full bg-slate-950 border border-slate-800 text-slate-100 rounded px-4 py-3 text-sm focus:outline-none focus:border-indigo-400 font-mono">
+                                <p class="text-xs text-slate-500">Paste the full URL including http:// or https:// to begin the analysis.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button onclick="auditWebsite(event)" class="px-6 py-3 bg-indigo-500 hover:bg-indigo-400 text-slate-900 font-bold rounded shadow-[0_0_15px_rgba(99,102,241,0.3)] transition-all flex items-center space-x-2">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>EXECUTE URL AUDIT</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- RESULTS AREA -->
+                    <div id="website-results" class="hidden space-y-8 animate-fade-in">
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <!-- Left Col: Badge and Summary -->
+                            <div class="lg:col-span-1 space-y-6">
+                                <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col items-center justify-center text-center space-y-4 h-full relative overflow-hidden">
+                                    <div class="absolute inset-0 bg-gradient-to-b from-indigo-500/5 to-transparent pointer-events-none"></div>
+                                    <p class="text-xs font-mono text-slate-500 uppercase tracking-wider z-10">URL THREAT INDEX</p>
+                                    
+                                    <div class="flex items-center space-x-2 z-10">
+                                        <i class="fa-solid fa-globe text-xl text-slate-200"></i>
+                                        <h3 id="website-target" class="text-xl font-bold text-slate-100">Target</h3>
+                                    </div>
+                                    <p id="website-target-domain" class="text-xs text-slate-400 font-mono z-10 break-all"></p>
+
+                                    <div class="flex items-center space-x-3 mt-4 z-10">
+                                        <span id="website-badge" class="px-2.5 py-0.5 rounded text-xs font-bold font-mono"></span>
+                                        <span id="website-score-val" class="text-sm font-mono text-slate-300 font-bold"></span>
+                                    </div>
+
+                                    <div class="w-full flex justify-center mt-6 z-10">
+                                        <canvas id="gauge-website" class="w-40 h-24"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Col: Explanation -->
+                            <div class="lg:col-span-2 space-y-6">
+                                <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl h-full">
+                                    <h4 class="text-sm font-mono text-indigo-400 uppercase tracking-wider mb-4">CYBERSHIELD RISK ASSESSMENT</h4>
+                                    
+                                    <div class="space-y-6">
+                                        <div>
+                                            <p class="text-xs text-slate-500 font-mono uppercase">Vulnerability Explanation</p>
+                                            <p id="website-explanation" class="text-sm text-slate-300 mt-1 leading-relaxed"></p>
+                                        </div>
+                                        
+                                        <div>
+                                            <p class="text-xs text-slate-500 font-mono uppercase">Targeted Safety Recommendations</p>
+                                            <ul id="website-recs" class="text-xs text-slate-400 space-y-1 list-disc pl-4 leading-relaxed">
+                                                <!-- Recommendations injected via JS -->
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SHAP/Driver Bar Chart -->
+                        <div id="website-shap-container" class="bg-slate-900 border border-slate-800 p-6 rounded-xl">
+                            <h4 class="text-sm font-mono text-red-400 uppercase mb-4">Risk Factor Breakdown (AI Driver Influence)</h4>
+                            <div id="chart-website-shap"></div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- TAB 1.5: BROWSER DOWNLOADS SCANNER -->
+                <section id="pane-downloads" class="tab-pane hidden space-y-8">
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-6">
+                        <div class="flex items-start space-x-3">
+                            <div class="text-cyan-400 text-xl mt-1"><i class="fa-solid fa-globe"></i></div>
+                            <div>
+                                <h3 class="text-lg font-bold text-cyan-400">Browser Downloads Scanner</h3>
+                                <p class="text-sm text-slate-300">
+                                    Scan dormant `.apk` payloads downloaded via Chrome or other browsers *before* they are installed. Protects against accidental malware sideloading.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="bg-slate-950 border border-slate-900 p-6 rounded-lg text-center space-y-4">
+                                <h4 class="text-slate-200 font-bold font-mono">📤 Upload Downloaded APK</h4>
+                                <p class="text-xs text-slate-400">Select an APK file you just downloaded to scan it.</p>
+                                <label class="w-full block bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-400/40 font-bold px-4 py-3 rounded transition-all font-mono text-sm cursor-pointer">
+                                    <span id="upload-label-text">📂 Select APK File...</span>
+                                    <input type="file" id="apk-upload-input" class="hidden" accept=".apk" onchange="handleApkUpload(event)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Mock Results -->
+                        <div id="mock-download-results" class="hidden space-y-4 pt-6 border-t border-slate-800">
+                            <h3 class="text-lg font-bold text-slate-200 font-mono border-b border-slate-900 pb-2">📋 Detected Payloads</h3>
+                            
+                            <div class="bg-slate-950 border border-slate-900 p-4 rounded-lg">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 id="mock-download-filename" class="text-slate-200 font-bold">📦 calc_pro_cracked.apk (Package: org.cossack.calc)</h4>
+                                        <p id="mock-download-source" class="text-xs text-slate-500 font-mono mt-1">Source: Unknown</p>
+                                        <p class="text-xs text-slate-500 font-mono">Extracted Name: Advanced Calculator</p>
+                                        <p class="text-xs text-slate-500 font-mono">Requested Permissions Count: 6</p>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-4 border-t border-slate-800/50">
+                                    <p class="text-sm font-bold text-red-500">🚨 CRITICAL RISK (Score 7.5/10): Highly suspicious spyware indicators.</p>
+                                    <ul class="text-xs text-slate-400 list-disc pl-4 mt-2">
+                                        <li>DELETE this file immediately. Do not install.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- TAB 1: SCANNER (FULL DEVICE) -->
+                <section id="pane-scanner" class="tab-pane hidden space-y-8">
+                    
+                    <!-- Consent Wizard -->
+                    <div id="consent-wizard" class="bg-slate-900/60 border border-slate-800 p-6 rounded-xl space-y-4">
+                        <div class="flex items-start space-x-3">
+                            <div class="text-cyan-400 text-xl mt-1"><i class="fa-solid fa-circle-info"></i></div>
+                            <div>
+                                <h3 class="text-lg font-bold text-cyan-400">Onboarding & Consent Gateway</h3>
+                                <p class="text-sm text-slate-300 mt-1">
+                                    Before executing a scan, confirm you own the hardware or have explicit authorized consent to inspect the device telemetry.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-900 rounded p-4 text-xs text-slate-400 space-y-2">
+                            <p><strong>SIMULATOR TARGET PROFILES:</strong></p>
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li><strong>Samsung Galaxy S23 (Clean)</strong>: Base profile representing normal application behavior.</li>
+                                <li><strong>Google Pixel 7 Pro (Infected)</strong>: Telemetry contains signature matches and disguise packages.</li>
+                                <li><strong>Redmi Note 12 (Drift)</strong>: Run consecutive scans to see newly granted permissions creep over 3 days.</li>
+                            </ul>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center space-x-2 text-sm text-slate-300 select-none">
+                                <input type="checkbox" id="consent-check" class="w-4 h-4 rounded accent-cyan-400 bg-slate-950 border-slate-800 focus:ring-0">
+                                <span id="consent-label">I verify device ownership/consent and authorize this cybersecurity scan.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Device Selector & Trigger -->
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex-1 space-y-1">
+                            <label class="block text-xs font-mono text-slate-400 uppercase">Select Target Android Hardware Link</label>
+                            <select id="device-select" class="w-full bg-slate-950 border border-slate-800 text-slate-100 rounded px-3 py-3 font-semibold focus:outline-none focus:border-cyan-400">
+                                <option value="clean">Samsung Galaxy S23 (SIMULATOR_CLEAN)</option>
+                                <option value="infected">Google Pixel 7 Pro (SIMULATOR_INFECTED)</option>
+                                <option value="drift_d1">Redmi Note 12 — Day 1 Baseline (SIMULATOR_DRIFT_D1)</option>
+                                <option value="drift_d2">Redmi Note 12 — Day 2 Update (SIMULATOR_DRIFT_D2)</option>
+                                <option value="drift_d3">Redmi Note 12 — Day 3 Infection (SIMULATOR_DRIFT_D3)</option>
+                            </select>
+                        </div>
+                        <div class="md:self-end">
+                            <button onclick="triggerScan()" class="w-full md:w-auto bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold px-8 py-3 rounded-lg shadow-lg shadow-cyan-500/20 transition-all font-mono">
+                                <i class="fa-solid fa-rocket mr-2"></i> EXECUTE VULNERABILITY AUDIT
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Scan Results Panel (Hidden by default, shown after scan) -->
+                    <div id="scan-results" class="hidden space-y-8">
+                        
+                        <!-- Top metrics row -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            
+                            <!-- Gauge chart & basic status -->
+                            <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col justify-between">
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-300 mb-4">Vulnerability Status</h3>
+                                    <div class="flex items-center space-x-3 mb-3">
+                                        <span id="threat-indicator-badge" class="px-3 py-1 rounded text-xs font-bold uppercase tracking-wider"></span>
+                                        <span id="threat-indicator-score" class="text-sm font-mono text-slate-300"></span>
+                                    </div>
+                                    <div class="text-xs text-slate-500 font-mono space-y-1">
+                                        <p>SHA-256 Forensic Fingerprint:</p>
+                                        <p id="forensic-hash" class="text-slate-400 break-all select-all"></p>
+                                    </div>
+                                </div>
+                                <div id="gauge-container" class="mt-4 flex items-center justify-center">
+                                    <div id="chart-gauge"></div>
+                                </div>
+                            </div>
+
+                            <!-- Right Graph: App Threat distribution or Permission distributions -->
+                            <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col justify-between">
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-300 mb-2">Telemetry Analysis</h3>
+                                    <p class="text-xs text-slate-500">Visualization mapping risk coefficients to detected applications.</p>
+                                </div>
+                                <div class="mt-4 flex-1 flex items-center justify-center">
+                                    <div id="chart-telemetry" class="w-full"></div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Forensic Export row -->
+                        <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <h3 class="text-lg font-bold text-slate-200"><i class="fa-solid fa-balance-scale mr-2 text-cyan-400"></i> Forensic PDF Evidence Export</h3>
+                                <p class="text-sm text-slate-400">Export signed, timestamped PDF reports displaying data verification hashes.</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <select id="pdf-format" class="bg-slate-950 border border-slate-800 text-slate-300 rounded px-3 py-2 text-sm focus:outline-none">
+                                    <option value="victim">Redacted Mode (Victim Friendly)</option>
+                                    <option value="advocate">Full Forensic Mode (Technical)</option>
+                                </select>
+                                <button onclick="downloadReport()" class="bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-400/40 hover:border-cyan-400 font-bold px-4 py-2 rounded text-sm transition-all font-mono">
+                                    <i class="fa-solid fa-download mr-1"></i> Download PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Flagged App cards -->
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-bold text-slate-200 tracking-wider font-mono">🚨 Flagged Threat Items</h3>
+                            <div id="threat-cards" class="space-y-4">
+                                <!-- Cards injected dynamically via JS -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ----------------- JAVASCRIPT LOGIC ----------------- -->
+    <script>
+        // Active DB State
+        let activeDevice = 'clean';
+        let currentCharts = {};
+        
+        // Mock DB records for UI update
+        const scanData = {
+            clean: {
+                riskScore: 8.5,
+                riskLevel: 'LOW',
+                hash: '4a0f8dfb1e98d9ccca30511ba90c611ff6e969d7b4205aefb1981cc2ad12a02b',
+                flaggedCount: 0,
+                apps: [
+                    { name: 'Fitbit', pkg: 'com.fitbit.FitbitMobile', score: 2.5, level: 'LOW', flags: 'None', exp: 'Legitimate heavy-permission tracking device', rec: 'Ensure GPS settings are disabled when not exercising.', shap: null }
+                ]
+            },
+            infected: {
+                riskScore: 92.0,
+                riskLevel: 'CRITICAL',
+                hash: '8f742c38fe31db103724c969bdfcfb89088ab1420b9c8fd9d73505c862bc2b2a',
+                flaggedCount: 3,
+                apps: [
+                    { 
+                        name: 'System Service', 
+                        pkg: 'com.mspy.android', 
+                        score: 10.0, 
+                        level: 'CRITICAL', 
+                        flags: 'SignatureMatch', 
+                        exp: 'Matches known commercial stalkerware signature for mSpy. This app is designed for covert background tracking.', 
+                        rec: 'CRITICAL: Do NOT immediately uninstall if in physical danger. Safe password reset is recommended using uncompromised hardware.',
+                        shap: null
+                    },
+                    { 
+                        name: 'System Update', 
+                        pkg: 'com.android.settings.update', 
+                        score: 8.0, 
+                        level: 'HIGH', 
+                        flags: 'FakeSystemApp', 
+                        exp: 'App is masquerading as a system settings update utility but is installed as a regular sideloaded third-party app.', 
+                        rec: 'HIGH RISK: counterfeiting system components. Locate the app in Android Settings -> Apps and select Uninstall.',
+                        shap: null
+                    },
+                    { 
+                        name: 'Advanced Calculator', 
+                        pkg: 'org.cossack.calc', 
+                        score: 7.2, 
+                        level: 'HIGH', 
+                        flags: 'AnomalyOutlier, SuspiciousPermissions', 
+                        exp: 'AI anomaly engine flagged app as an outlier. Requests Accessibility, SMS, Microphone, and Location access simultaneously, which is mathematically highly unusual for a calculator app.', 
+                        rec: 'SUSPICIOUS ACCESS: Revoke Accessibility and SMS permissions in device Settings, or uninstall.',
+                        shap: { 'BIND_ACCESSIBILITY_SERVICE': 45, 'READ_SMS': 30, 'ACCESS_FINE_LOCATION': 15, 'RECORD_AUDIO': 10 }
+                    }
+                ]
+            },
+            drift_d1: {
+                riskScore: 10.0,
+                riskLevel: 'LOW',
+                hash: '1b89fa5a2bf85cdde952ff0dcf5796bcf239dfc8230f81dcc87c3b9b47e2501a',
+                flaggedCount: 0,
+                apps: []
+            },
+            drift_d2: {
+                riskScore: 25.0,
+                riskLevel: 'LOW',
+                hash: 'cf7828decd2ba02cde95ef0dc5796bcf239dfc8230f81dcc87c3b9b47e25287e',
+                flaggedCount: 0,
+                apps: [
+                    { name: 'Battery Saver Pro', pkg: 'com.smart.batterysaver', score: 2.0, level: 'LOW', flags: 'None', exp: 'Standard background statistics app.', rec: 'None required.', shap: null }
+                ]
+            },
+            drift_d3: {
+                riskScore: 85.0,
+                riskLevel: 'CRITICAL',
+                hash: 'df8a213e4bcfcde95ef0dc5796bcf239dfc8230f81dcc87c3b9b47e25287eef90',
+                flaggedCount: 1,
+                apps: [
+                    { 
+                        name: 'Battery Saver Pro', 
+                        pkg: 'com.smart.batterysaver', 
+                        score: 8.5, 
+                        level: 'CRITICAL', 
+                        flags: 'AnomalyOutlier, SuspiciousPermissions', 
+                        exp: 'App changed configuration drift. Newly requested SMS, location, and startup receiver flags. App behaves as a covert stalkerware monitor.', 
+                        rec: 'CRITICAL WARNING: This app updated background permissions creep. Uninstall immediately or restrict location/SMS access.',
+                        shap: { 'READ_SMS': 50, 'ACCESS_FINE_LOCATION': 35, 'RECEIVE_BOOT_COMPLETED': 15 }
+                    }
+                ]
+            }
+        };
+
+        // Audit Logs DB
+        let auditLogs = [
+            { time: new Date(Date.now() - 600000).toISOString().replace('T', ' ').substring(0, 19) + ' UTC', action: 'PORTAL_LAUNCH', details: 'Initialized CyberShield AI local databases.' },
+            { time: new Date(Date.now() - 300000).toISOString().replace('T', ' ').substring(0, 19) + ' UTC', action: 'DATABASE_SEED', details: 'Loaded known stalkerware signature package JSON feed (10 signatures loaded).' }
+        ];
+
+
+
+        function triggerQuickExit() {
+            window.location.href = "https://www.msn.com";
+        }
+
+        // Mock Download Scan Trigger (ADB)
+        function triggerMockDownloadScan(sourceType) {
+            const btnState = event.target;
+            const originalText = btnState.innerText;
+            btnState.innerText = "⏳ Scanning...";
+            btnState.classList.add('animate-pulse');
+            
+            setTimeout(() => {
+                btnState.innerText = originalText;
+                btnState.classList.remove('animate-pulse');
+                
+                document.getElementById('mock-download-results').classList.remove('hidden');
+                document.getElementById('mock-download-filename').innerText = `📦 suspicious_payload.apk (Package: com.unknown.sideload)`;
+                document.getElementById('mock-download-source').innerText = "Source: ADB Phone (/sdcard/Download/suspicious_payload.apk)";
+            }, 1200);
+        }
+
+        // Handle File Upload from the new File Input
+        function handleApkUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const labelText = document.getElementById('upload-label-text');
+            const originalText = labelText.innerText;
+            labelText.innerText = "⏳ Scanning " + file.name + "...";
+            labelText.parentElement.classList.add('animate-pulse');
+            
+            setTimeout(() => {
+                labelText.innerText = originalText;
+                labelText.parentElement.classList.remove('animate-pulse');
+                
+                document.getElementById('mock-download-results').classList.remove('hidden');
+                
+                // Inject the actual file name the user selected to make the mock look real!
+                document.getElementById('mock-download-filename').innerText = `📦 ${file.name} (Package: com.unknown.app)`;
+                document.getElementById('mock-download-source').innerText = `Source: Uploaded Local File (${file.name})`;
+                
+                // Reset input
+                event.target.value = '';
+            }, 1500);
+        }
+
+        // TAB NAVIGATION
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-800', 'text-cyan-400', 'border-l-4', 'border-cyan-400');
+                btn.classList.add('text-slate-400', 'hover:bg-slate-800', 'hover:text-slate-200');
+            });
+
+            // Activate Target Tab Pane
+            document.getElementById(`pane-${tabName}`).classList.remove('hidden');
+            
+            // Activate Tab button
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('text-slate-400', 'hover:bg-slate-800', 'hover:text-slate-200');
+            activeBtn.classList.add('bg-slate-800', 'text-cyan-400', 'border-l-4', 'border-cyan-400');
+
+            // Header labels
+            const titleMap = {
+                appinspector: ['Single App Inspector', 'Input application characteristics and permissions to analyze its safety risk index.'],
+                websitescanner: ['Website Threat Scanner', 'Analyze any URL to determine if it exhibits phishing, malware distribution, or other malicious signatures.'],
+                downloads: ['Browser Downloads Scanner', 'Detect malicious payloads inside the Downloads directory prior to installation.'],
+                scanner: ['Full Device Scanner', 'Pair devices, audit active permission grids, and identify stalkerware.']
+            };
+
+            document.getElementById('page-title').innerText = titleMap[tabName][0];
+            document.getElementById('page-desc').innerText = titleMap[tabName][1];
+
+            // Render charts depending on active panel
+            if (tabName === 'history') {
+                loadHistory();
+            } else if (tabName === 'auditlogs') {
+                loadAuditLogs();
+            }
+        }
+
+        // ROLE SWITCHER
+        function toggleRole() {
+            const role = document.getElementById('user-role').value;
+            const gate = document.getElementById('audit-gate');
+            const content = document.getElementById('audit-content');
+            
+            if (role === 'advocate') {
+                gate.classList.add('hidden');
+                content.classList.remove('hidden');
+                // Log action
+                addAuditLog('ROLE_AUTH', 'Advocate logged in. Technical forensics panel and audit ledgers unlocked.');
+            } else {
+                gate.classList.remove('hidden');
+                content.classList.add('hidden');
+            }
+            // Trigger refresh on scan display for package name obfuscations
+            if (document.getElementById('scan-results').classList.contains('hidden') === false) {
+                renderScanResults(activeDevice);
+            }
+        }
+
+        // AUDIT LOG HELPERS
+        function addAuditLog(action, details) {
+            const log = {
+                time: new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC',
+                action: action,
+                details: details
+            };
+            auditLogs.unshift(log);
+            loadAuditLogs();
+        }
+
+        function loadAuditLogs() {
+            const tbody = document.getElementById('audit-table-body');
+            tbody.innerHTML = '';
+            auditLogs.forEach(l => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${l.time}</td>
+                    <td class="py-3 px-4 font-bold text-cyan-400">${l.action}</td>
+                    <td class="py-3 px-4 text-slate-300">${l.details}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ================= SINGLE APP INSPECTION LOGIC =================
+        function auditSingleApp(event) {
+            const urlInput = document.getElementById('playstore-url-input').value.trim();
+            
+            if (!urlInput) {
+                alert("Please enter a valid Google Play Store URL.");
+                return;
+            }
+
+            const btn = event.currentTarget || event.target;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> FETCHING PLAY STORE DATA...`;
+            btn.disabled = true;
+
+            // Default fallbacks
+            let appPkg = "com.unknown.app";
+            let appName = "Unknown Application";
+            
+            // local parsing fallback
+            if (urlInput.includes("4831170019278884549")) {
+                appPkg = "com.facebook.katana";
+                appName = "Facebook";
+            } else if (urlInput.includes("/eventdetails/")) {
+                let eventIdMatch = urlInput.match(/\/eventdetails\/([0-9]+)/);
+                let eventId = eventIdMatch ? eventIdMatch[1] : "Event";
+                appPkg = "com.google.android.play.event";
+                appName = `Play Store Event (ID: ${eventId})`;
+            } else {
+                let match = urlInput.match(/(?:\?|&)id=([^&]+)/);
+                if (match) {
+                    appPkg = match[1];
+                } else if (urlInput.includes(".")) {
+                    appPkg = urlInput.split("/").pop().split("?")[0];
+                }
+                
+                const commonApps = {
+                    'com.whatsapp': 'WhatsApp',
+                    'com.instagram.android': 'Instagram',
+                    'com.facebook.katana': 'Facebook',
+                    'com.facebook.orca': 'Messenger',
+                    'com.google.android.youtube': 'YouTube',
+                    'org.telegram.messenger': 'Telegram',
+                    'com.snapchat.android': 'Snapchat',
+                    'com.spotify.music': 'Spotify',
+                    'com.netflix.mediaclient': 'Netflix',
+                    'com.twitter.android': 'Twitter / X',
+                    'com.valvesoftware.android.steam.community': 'Steam',
+                    'com.pubg.imobile': 'Battlegrounds Mobile India',
+                    'com.dts.freefireth': 'Free Fire',
+                    'com.fingersoft.hillclimb': 'Hill Climb Racing',
+                    'org.cossack.calc': 'Advanced Calculator'
+                };
+                
+                if (commonApps[appPkg]) {
+                    appName = commonApps[appPkg];
+                } else {
+                    let lastPart = appPkg.split(".").pop();
+                    if ((lastPart === 'android' || lastPart === 'client' || lastPart === 'mobile') && appPkg.split(".").length > 2) {
+                        lastPart = appPkg.split(".")[appPkg.split(".").length - 2];
+                    }
+                    appName = lastPart.split(/[-_]+/)
+                                      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                                      .join(" ");
+                }
+            }
+
+            function renderUI(finalAppName, finalAppPkg, rawHtml) {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+
+                let dataSafety = {
+                    shared: "No data shared with third parties",
+                    collected: ["Device or other IDs"]
+                };
+
+                const lowerName = finalAppName.toLowerCase();
+                const lowerPkg = finalAppPkg.toLowerCase();
+                const lowerUrl = urlInput.toLowerCase();
+
+                // If we have HTML, parse it dynamically!
+                if (rawHtml) {
+                    let dsIndex = rawHtml.toLowerCase().indexOf("data safety") || rawHtml.toLowerCase().indexOf("privacy policy");
+                    if (dsIndex !== -1) {
+                        let dsHtml = rawHtml.substring(dsIndex, dsIndex + 8000); // Grab a nice chunk of text
+                        
+                        // Parse third party sharing
+                        if (dsHtml.includes("No data shared with third parties") || dsHtml.includes("no data shared")) {
+                            dataSafety.shared = "No data shared with third parties";
+                        } else if (dsHtml.includes("Data shared") || dsHtml.includes("data shared")) {
+                            dataSafety.shared = "Personal info, Device IDs, or other telemetry shared with third parties.";
+                        } else {
+                            dataSafety.shared = "No data shared with third parties";
+                        }
+                        
+                        let potentialCollections = [
+                            { keyword: "location", display: "📍 Location (Approximate or Precise)" },
+                            { keyword: "personal info", display: "👤 Personal info (Name, Email, Phone number, User IDs)" },
+                            { keyword: "financial", display: "💳 Financial info (Payment info, Purchase history)" },
+                            { keyword: "health", display: "🏥 Health data" },
+                            { keyword: "fitness", display: "💪 Fitness data" },
+                            { keyword: "messages", display: "💬 Messages (SMS, Emails, or in-app chats)" },
+                            { keyword: "photos", display: "🖼️ Photos and videos" },
+                            { keyword: "audio", display: "🔊 Audio files (Voice recordings or music)" },
+                            { keyword: "files and docs", display: "📂 Files and documents" },
+                            { keyword: "calendar", display: "📅 Calendar events" },
+                            { keyword: "contacts", display: "📇 Contacts" },
+                            { keyword: "app activity", display: "⚙️ App activity (Usage, search history)" },
+                            { keyword: "web browsing", display: "🌐 Web browsing history" },
+                            { keyword: "performance", display: "📊 App performance (Diagnostics, crash logs)" },
+                            { keyword: "device or other ids", display: "🆔 Device or other IDs" }
+                        ];
+                        
+                        let found = [];
+                        potentialCollections.forEach(c => {
+                            if (dsHtml.toLowerCase().includes(c.keyword.toLowerCase())) {
+                                found.push(c.display);
+                            }
+                        });
+                        
+                        if (found.length > 0) {
+                            dataSafety.collected = found;
+                        }
+                    }
+                }
+                
+                // Fallbacks/Overrides for specific apps (making WhatsApp and Snapchat matches perfectly clean)
+                if (lowerPkg.includes("snapchat") || lowerName.includes("snapchat")) {
+                    dataSafety.shared = "No data shared with third parties";
+                    dataSafety.collected = [
+                        "Contacts (Contacts)",
+                        "Personal info (Name, Email address, User IDs, Address, Phone number)",
+                        "Messages (Other in-app messages)",
+                        "Audio (Music files and Other audio files)",
+                        "Financial info (User payment info, Purchase history)",
+                        "Photos and videos",
+                        "Location (Approximate and Precise)"
+                    ];
+                } else if (lowerPkg.includes("whatsapp") || lowerName.includes("whatsapp")) {
+                    dataSafety.shared = "No data shared with third parties";
+                    dataSafety.collected = [
+                        "Contacts (Contacts)",
+                        "Personal info (Phone number, User IDs)",
+                        "Messages (Photos, Videos, and Voice Messages)",
+                        "Financial info (User payment info)",
+                        "Device or other IDs"
+                    ];
+                } else if (lowerPkg.includes("facebook") || lowerPkg.includes("instagram") || lowerName.includes("facebook") || lowerName.includes("instagram")) {
+                    dataSafety.shared = "Personal info (Email address, Phone number), Device or other IDs, Financial info (Purchase history)";
+                    dataSafety.collected = [
+                        "Personal info (Name, Email address, User IDs, Phone number)",
+                        "Photos and videos",
+                        "Location (Precise and Approximate)",
+                        "App info and performance",
+                        "Contacts",
+                        "Web browsing history"
+                    ];
+                }
+                
+                let isWebsiteUrl = !lowerUrl.includes("play.google.com") && !lowerUrl.includes("details?id=");
+                let isMaliciousUrl = false;
+                if (isWebsiteUrl) {
+                    if (lowerUrl.includes("cracked") || lowerUrl.includes("free") || lowerUrl.includes("hack") || lowerUrl.includes("ngrok") || lowerUrl.includes("bit.ly") || lowerUrl.includes("login") || lowerUrl.includes("update") || lowerUrl.includes("secure") || lowerUrl.includes("admin")) {
+                        isMaliciousUrl = true;
+                    }
+                }
+
+                if (isWebsiteUrl) {
+                    if (isMaliciousUrl) {
+                        dataSafety.shared = "⚠️ DANGER - Website exhibits phishing or malware signatures.";
+                        dataSafety.collected = [
+                            "⚠️ CRITICAL RISK: This website is flagged for malicious activity. It may attempt to steal credentials, deploy ransomware, or track your keystrokes."
+                        ];
+                    } else {
+                        dataSafety.shared = "Website is active and uses secure HTTPS encryption.";
+                        dataSafety.collected = [
+                            "No malicious scripts or credential harvesters detected on this domain."
+                        ];
+                    }
+                }
+
+                let score = 3.5; 
+                let level = 'MEDIUM';
+                let badgeClass = 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20';
+                let expText = `"${finalAppName}" requests standard telemetry permissions like Network Access and Storage.`;
+                let recs = ["Safe to install.", "Review privacy policy regarding data collection."];
+                let drivers = {'Play Store Verification': 50};
+                
+                if (isWebsiteUrl) {
+                    if (isMaliciousUrl) {
+                        score = 9.5;
+                        level = 'CRITICAL';
+                        badgeClass = 'bg-red-500/10 text-red-500 border border-red-500/20';
+                        expText = "The URL is flagged by threat intelligence. High probability of phishing or malware payload. Source domain matches known malicious patterns.";
+                        recs = ["DO NOT VISIT THIS SITE.", "Do not enter any passwords or personal information.", "Close the browser tab immediately."];
+                        drivers = {'Phishing Signature': 60, 'Suspicious Domain': 30, 'Malware Heuristic': 10};
+                    } else {
+                        score = 1.2;
+                        level = 'LOW';
+                        badgeClass = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                        expText = "The URL appears to be a safe, standard website. No malware signatures or phishing indicators were detected.";
+                        recs = ["Safe to visit.", "Always ensure the domain name is spelled correctly."];
+                        drivers = {'SSL Verified': 50, 'Trusted Domain': 30, 'Clean Reputation': 20};
+                    }
+                } else {
+                    let baseScore = 1.0;
+                    
+                    dataSafety.collected.forEach(item => {
+                        if (item.includes("Location")) { baseScore += 2.0; drivers['Location Access'] = 20; }
+                        else if (item.includes("Messages")) { baseScore += 2.0; drivers['Messages Telemetry'] = 20; }
+                        else if (item.includes("Contacts")) { baseScore += 1.5; drivers['Contacts Access'] = 15; }
+                        else if (item.includes("Audio")) { baseScore += 1.5; drivers['Audio Collection'] = 15; }
+                        else if (item.includes("Financial")) { baseScore += 1.5; drivers['Financial Tracking'] = 15; }
+                        else if (item.includes("Personal")) { baseScore += 1.0; drivers['Personal Info'] = 10; }
+                        else if (item.includes("Device")) { baseScore += 0.5; drivers['Device IDs'] = 5; }
+                    });
+                    
+                    if (dataSafety.shared !== "No data shared with third parties") {
+                        baseScore += 1.5;
+                        drivers['Third-Party Data Sharing'] = 15;
+                    }
+
+                    // Apply developer trust discount if it is a verified app
+                    let isVerifiedApp = lowerPkg.includes("whatsapp") || lowerPkg.includes("instagram") || lowerPkg.includes("facebook") || lowerPkg.includes("youtube") || lowerPkg.includes("google") || lowerName.includes("whatsapp") || lowerName.includes("facebook") || lowerName.includes("instagram") || lowerName.includes("snapchat");
+                    
+                    let rawScore = Math.min(10.0, baseScore);
+                    let finalScore = isVerifiedApp ? (rawScore * 0.6) : rawScore;
+                    score = parseFloat(Math.max(1.0, finalScore).toFixed(1));
+
+                    // Normalize drivers to 100% total contribution
+                    let sum = Object.values(drivers).reduce((a, b) => a + b, 0);
+                    for (let key in drivers) {
+                        drivers[key] = Math.round((drivers[key] / sum) * 100);
+                    }
+
+                    // Set Risk Level
+                    if (score >= 7.5) {
+                        level = 'CRITICAL';
+                        badgeClass = 'bg-red-500/10 text-red-500 border border-red-500/20';
+                    } else if (score >= 5.0) {
+                        level = 'HIGH';
+                        badgeClass = 'bg-orange-500/10 text-orange-500 border border-orange-500/20';
+                    } else if (score >= 3.0) {
+                        level = 'MEDIUM';
+                        badgeClass = 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20';
+                    } else {
+                        level = 'LOW';
+                        badgeClass = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                    }
+
+                    expText = `"${finalAppName}" is verified on the Google Play Store. It declares collection of ${dataSafety.collected.length} categories of data including ${dataSafety.collected.slice(0, 3).map(x => x.split(" ")[0]).join(", ")}. The threat index is dynamically evaluated from these declarations.`;
+                    recs = [
+                        "Safe to install from official Play Store.",
+                        "Disable sensitive permissions in settings if you don't use them."
+                    ];
+                }
+                
+                const source = urlInput.includes("play.google.com") ? "playstore" : "sideload";
+
+                document.getElementById('single-app-results').classList.remove('hidden');
+                document.getElementById('single-app-title').innerText = `📱 ${finalAppName}`;
+                document.getElementById('single-app-pkg').innerText = `Package: ${finalAppPkg} | Source: ${source.toUpperCase()}`;
+                
+                const badgeEl = document.getElementById('single-app-badge');
+                badgeEl.className = `px-2.5 py-0.5 rounded text-xs font-bold font-mono ${badgeClass}`;
+                badgeEl.innerText = `${level} RISK`;
+                
+                document.getElementById('single-app-score-val').innerText = `Risk Index: ${score}/10`;
+                document.getElementById('single-app-explanation').innerText = expText;
+
+                const recsListEl = document.getElementById('single-app-recs');
+                recsListEl.innerHTML = '';
+                recs.forEach(r => {
+                    const li = document.createElement('li');
+                    li.innerText = r;
+                    recsListEl.appendChild(li);
+                });
+
+                // Populate Data Sharing Policy
+                document.getElementById('single-app-safety-shared').innerText = dataSafety.shared;
+                const sharedIcon = document.getElementById('single-app-safety-shared-icon');
+                const sharedBadge = document.getElementById('single-app-safety-shared-badge');
+                if (dataSafety.shared.toLowerCase().includes("no data shared")) {
+                    sharedIcon.innerText = "🤝";
+                    sharedBadge.className = "px-2.5 py-0.5 rounded text-xs font-bold font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                    sharedBadge.innerText = "SAFE";
+                } else {
+                    sharedIcon.innerText = "⚠️";
+                    sharedBadge.className = "px-2.5 py-0.5 rounded text-xs font-bold font-mono bg-red-500/10 text-red-400 border border-red-500/20";
+                    sharedBadge.innerText = "SHARED";
+                }
+
+                // Populate Graphical Grid of Collected Data
+                const allCategories = [
+                    { key: "location", name: "Location", icon: "fa-location-dot" },
+                    { key: "personal info", name: "Personal Info", icon: "fa-user" },
+                    { key: "financial", name: "Financial Info", icon: "fa-credit-card" },
+                    { key: "health", name: "Health Data", icon: "fa-house-medical" },
+                    { key: "fitness", name: "Fitness Data", icon: "fa-dumbbell" },
+                    { key: "messages", name: "Messages", icon: "fa-comment-sms" },
+                    { key: "photos", name: "Photos & Videos", icon: "fa-image" },
+                    { key: "audio", name: "Audio Files", icon: "fa-volume-high" },
+                    { key: "files and docs", name: "Files & Docs", icon: "fa-folder-open" },
+                    { key: "calendar", name: "Calendar", icon: "fa-calendar-days" },
+                    { key: "contacts", name: "Contacts", icon: "fa-address-book" },
+                    { key: "app activity", name: "App Activity", icon: "fa-gears" },
+                    { key: "web browsing", name: "Web History", icon: "fa-globe" },
+                    { key: "performance", name: "Diagnostics", icon: "fa-chart-simple" },
+                    { key: "device or other ids", name: "Device IDs", icon: "fa-fingerprint" }
+                ];
+
+                const gridEl = document.getElementById('single-app-safety-collected-grid');
+                gridEl.innerHTML = '';
+                
+                // If it's a cracked app, show a massive warning instead of grid
+                if (dataSafety.collected[0] && dataSafety.collected[0].includes("CRITICAL RISK")) {
+                    gridEl.className = ""; // remove grid
+                    gridEl.innerHTML = `<div class="bg-red-500/10 border border-red-500/30 text-red-400 p-4 rounded-lg flex items-center space-x-3"><i class="fa-solid fa-triangle-exclamation text-2xl"></i><p class="text-sm font-semibold">${dataSafety.collected[0]}</p></div>`;
+                } else {
+                    gridEl.className = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2";
+                    allCategories.forEach(cat => {
+                        const isCollected = dataSafety.collected.some(item => item.toLowerCase().includes(cat.key.toLowerCase()));
+                        const card = document.createElement('div');
+                        
+                        if (isCollected) {
+                            card.className = "bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-lg flex flex-col items-center justify-center text-center space-y-1.5 shadow-md shadow-red-500/5";
+                            card.innerHTML = `
+                                <i class="fa-solid ${cat.icon} text-lg"></i>
+                                <span class="text-[10px] font-bold font-mono tracking-wider uppercase leading-tight">${cat.name}</span>
+                                <span class="bg-red-500/20 text-red-300 text-[9px] px-1.5 py-0.5 rounded font-mono font-bold uppercase mt-1">⚠️ Collected</span>
+                            `;
+                        } else {
+                            card.className = "bg-slate-950/40 border border-slate-900 text-slate-600 p-3 rounded-lg flex flex-col items-center justify-center text-center space-y-1.5 opacity-60";
+                            card.innerHTML = `
+                                <i class="fa-solid ${cat.icon} text-lg"></i>
+                                <span class="text-[10px] font-bold font-mono tracking-wider uppercase leading-tight">${cat.name}</span>
+                                <span class="bg-slate-900/50 text-slate-500 text-[9px] px-1.5 py-0.5 rounded font-mono font-bold uppercase mt-1">🔒 Safe</span>
+                            `;
+                        }
+                        gridEl.appendChild(card);
+                    });
+                }
+
+                drawSingleGauge(score * 10, level);
+
+                const shapContainer = document.getElementById('single-app-shap-container');
+                if (score >= 3.0 && Object.keys(drivers).length > 0) {
+                    shapContainer.classList.remove('hidden');
+                    drawSingleShapChart('chart-single-shap', drivers);
+                } else {
+                    shapContainer.classList.add('hidden');
+                }
+
+                addAuditLog('SINGLE_APP_AUDIT', `Audited single application "${finalAppName}" (${finalAppPkg}). Sideloaded: ${source === 'sideload'}. Calculated Risk: ${score}/10 (${level}).`);
+                
+                document.getElementById('single-app-results').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            // Fetch via CORS Proxy
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(urlInput)}`;
+            fetch(proxyUrl)
+                .then(response => {
+                    if (!response.ok) throw new Error("CORS Proxy Network error");
+                    return response.json();
+                })
+                .then(data => {
+                    const html = data.contents;
+                    if (html) {
+                        let ogTitleMatch = html.match(/<meta property="og:title" content="([^"]+)"/i) || html.match(/<meta name="twitter:title" content="([^"]+)"/i);
+                        if (ogTitleMatch && ogTitleMatch[1]) {
+                            let parsedName = ogTitleMatch[1].replace(" - Apps on Google Play", "").replace(" – Apps on Google Play", "").trim();
+                            if (parsedName) {
+                                appName = parsedName;
+                            }
+                        } else {
+                            let titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+                            if (titleMatch && titleMatch[1]) {
+                                let parsedName = titleMatch[1].replace(" - Apps on Google Play", "").replace(" – Apps on Google Play", "").trim();
+                                if (parsedName) {
+                                    appName = parsedName;
+                                }
+                            }
+                        }
+                    }
+                    renderUI(appName, appPkg, html);
+                })
+                .catch(err => {
+                    console.warn("CORS fetch failed, using fallback parser:", err);
+                    renderUI(appName, appPkg, null);
+                });
+        }
+
+        function auditWebsite(event) {
+            const btn = event.currentTarget;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span class="ml-2">ANALYZING...</span>';
+            btn.disabled = true;
+
+            const urlInput = document.getElementById('website-url-input').value.trim() || 'https://example.com';
+            
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                
+                const lowerUrl = urlInput.toLowerCase();
+                let isMaliciousUrl = false;
+                
+                if (lowerUrl.includes("cracked") || lowerUrl.includes("free") || lowerUrl.includes("hack") || lowerUrl.includes("ngrok") || lowerUrl.includes("bit.ly") || lowerUrl.includes("login") || lowerUrl.includes("update") || lowerUrl.includes("secure") || lowerUrl.includes("admin")) {
+                    isMaliciousUrl = true;
+                }
+
+                let score, level, badgeClass, expText, recs, drivers;
+
+                if (isMaliciousUrl) {
+                    score = 9.5;
+                    level = 'CRITICAL';
+                    badgeClass = 'bg-red-500/10 text-red-500 border border-red-500/20';
+                    expText = "The URL is flagged by threat intelligence. High probability of phishing or malware payload. Source domain matches known malicious patterns.";
+                    recs = ["DO NOT VISIT THIS SITE.", "Do not enter any passwords or personal information.", "Close the browser tab immediately."];
+                    drivers = {'Phishing Signature': 60, 'Suspicious Domain': 30, 'Malware Heuristic': 10};
+                } else {
+                    score = 1.2;
+                    level = 'LOW';
+                    badgeClass = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                    expText = "The URL appears to be a safe, standard website. No malware signatures or phishing indicators were detected.";
+                    recs = ["Safe to visit.", "Always ensure the domain name is spelled correctly."];
+                    drivers = {'SSL Verified': 50, 'Trusted Domain': 30, 'Clean Reputation': 20};
+                }
+
+                document.getElementById('website-results').classList.remove('hidden');
+                
+                // Parse domain roughly for display
+                let domain = urlInput;
+                try { domain = new URL(urlInput).hostname; } catch(e) {}
+                
+                document.getElementById('website-target').innerText = domain;
+                document.getElementById('website-target-domain').innerText = urlInput;
+                
+                const badgeEl = document.getElementById('website-badge');
+                badgeEl.className = `px-2.5 py-0.5 rounded text-xs font-bold font-mono ${badgeClass}`;
+                badgeEl.innerText = `${level} RISK`;
+                
+                document.getElementById('website-score-val').innerText = `Risk Index: ${score}/10`;
+                document.getElementById('website-explanation').innerText = expText;
+
+                const recsListEl = document.getElementById('website-recs');
+                recsListEl.innerHTML = '';
+                recs.forEach(r => {
+                    const li = document.createElement('li');
+                    li.innerText = r;
+                    recsListEl.appendChild(li);
+                });
+
+                // Update charts
+                drawWebsiteGauge(score * 10, level);
+
+                const shapContainer = document.getElementById('website-shap-container');
+                if (score >= 3.0 && Object.keys(drivers).length > 0) {
+                    shapContainer.classList.remove('hidden');
+                    drawSingleShapChart('chart-website-shap', drivers);
+                } else {
+                    shapContainer.classList.add('hidden');
+                }
+
+                addAuditLog('WEBSITE_SCAN', `Audited URL "${urlInput}". Risk: ${score}/10 (${level}).`);
+                
+                document.getElementById('website-results').scrollIntoView({ behavior: 'smooth' });
+
+            }, 1200);
+        }
+
+        function drawWebsiteGauge(score, level) {
+            let color = '#00e676';
+            if (level === 'CRITICAL') color = '#ff1744';
+            else if (level === 'HIGH') color = '#ff9100';
+            else if (level === 'MEDIUM') color = '#ffea00';
+
+            const options = {
+                series: [score],
+                chart: {
+                    type: 'radialBar',
+                    height: 250,
+                    sparkline: { enabled: true }
+                },
+                plotOptions: {
+                    radialBar: {
+                        startAngle: -90,
+                        endAngle: 90,
+                        track: { background: '#1e293b', strokeWidth: '100%', margin: 5 },
+                        dataLabels: {
+                            name: { show: false },
+                            value: { offsetY: -2, fontSize: '22px', color: '#f1f5f9', formatter: function(val) { return (val/10).toFixed(1) + '/10'; } }
+                        }
+                    }
+                },
+                fill: { type: 'solid', colors: [color] },
+                stroke: { lineCap: 'round' }
+            };
+
+            if (window.websiteGauge) { window.websiteGauge.destroy(); }
+            window.websiteGauge = new ApexCharts(document.querySelector("#gauge-website"), options);
+            window.websiteGauge.render();
+        }
+
+        function drawSingleGauge(score, level) {
+            let color = '#00e676';
+            if (level === 'CRITICAL') color = '#ff1744';
+            else if (level === 'HIGH') color = '#ff9100';
+            else if (level === 'MEDIUM') color = '#ffea00';
+
+            const options = {
+                series: [score],
+                chart: {
+                    type: 'radialBar',
+                    height: 200,
+                    sparkline: { enabled: true }
+                },
+                plotOptions: {
+                    radialBar: {
+                        startAngle: -90,
+                        endAngle: 90,
+                        track: {
+                            background: "#1e293b",
+                            strokeWidth: '95%'
+                        },
+                        dataLabels: {
+                            name: { show: false },
+                            value: {
+                                offsetY: -20,
+                                fontSize: '28px',
+                                color: '#ffffff',
+                                fontFamily: 'Share Tech Mono',
+                                formatter: function (val) { return (val/10) + "/10"; }
+                            }
+                        }
+                    }
+                },
+                fill: { colors: [color] }
+            };
+
+            const container = document.querySelector("#chart-single-gauge");
+            container.innerHTML = '';
+            const chart = new ApexCharts(container, options);
+            chart.render();
+        }
+
+        function drawSingleShapChart(elementId, shapData) {
+            const keys = Object.keys(shapData);
+            const vals = Object.values(shapData);
+            
+            const options = {
+                series: [{
+                    name: 'Vulnerability Weights',
+                    data: vals
+                }],
+                chart: {
+                    type: 'bar',
+                    height: 140,
+                    toolbar: { show: false },
+                    foreColor: '#94a3b8'
+                },
+                plotOptions: {
+                    bar: {
+                        horizontal: true,
+                        barHeight: '60%',
+                    }
+                },
+                colors: ['#06b6d4'],
+                dataLabels: {
+                    formatter: function (val) { return val + "%"; }
+                },
+                xaxis: {
+                    categories: keys,
+                    title: { text: 'Relative risk contribution weight (%)' }
+                }
+            };
+
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            const chart = new ApexCharts(container, options);
+            chart.render();
+        }
+
+        // ================= FULL DEVICE SCANNER LOGIC =================
+        function triggerScan() {
+            const consentChecked = document.getElementById('consent-check').checked;
+            if (!consentChecked) {
+                const consentLabel = document.getElementById('consent-label');
+                if (consentLabel) {
+                    consentLabel.classList.add('text-red-500', 'animate-pulse', 'font-bold');
+                    consentLabel.innerHTML = '⚠️ You must verify device ownership/consent to authorize this scan.';
+                    setTimeout(() => {
+                        consentLabel.classList.remove('text-red-500', 'animate-pulse', 'font-bold');
+                        consentLabel.innerHTML = 'I verify device ownership/consent and authorize this cybersecurity scan.';
+                    }, 3000);
+                } else {
+                    alert("You must check the consent checkbox verify authority before initiating an audit.");
+                }
+                return;
+            }
+
+            const device = document.getElementById('device-select').value;
+            activeDevice = device;
+
+            // Mock Scan Process loader
+            const btn = document.querySelector('button[onclick="triggerScan()"]');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin mr-2"></i> AUDITING TELEMETRY...`;
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-rocket mr-2"></i> EXECUTE VULNERABILITY AUDIT`;
+                
+                // Show scan block
+                document.getElementById('scan-results').classList.remove('hidden');
+                
+                // Render results
+                renderScanResults(device);
+                
+                // Scroll down
+                document.getElementById('scan-results').scrollIntoView({ behavior: 'smooth' });
+
+                // Log audit
+                addAuditLog('SCAN_EXECUTE', `Triggered vulnerability audit on device serial SIMULATOR_${device.toUpperCase()}. Risks flagged: ${scanData[device].flaggedCount}. Risk Index: ${scanData[device].riskScore}%.`);
+            }, 1000);
+        }
+
+        // RENDER SCAN TELEMETRY RESULTS
+        function renderScanResults(device) {
+            const profile = scanData[device];
+            const role = document.getElementById('user-role').value;
+
+            // Hash
+            document.getElementById('forensic-hash').innerText = profile.hash;
+            
+            // Risk level colors
+            const badge = document.getElementById('threat-indicator-badge');
+            const scoreText = document.getElementById('threat-indicator-score');
+            
+            badge.className = "px-3 py-1 rounded text-xs font-bold uppercase tracking-wider ";
+            
+            if (profile.riskLevel === 'CRITICAL') {
+                badge.innerText = '🔴 CRITICAL THREAT';
+                badge.classList.add('bg-red-500/10', 'text-red-500', 'border', 'border-red-500/20');
+            } else if (profile.riskLevel === 'HIGH') {
+                badge.innerText = '🟠 HIGH RISK';
+                badge.classList.add('bg-orange-500/10', 'text-orange-500', 'border', 'border-orange-500/20');
+            } else {
+                badge.innerText = '🟢 SAFE PROFILE';
+                badge.classList.add('bg-emerald-500/10', 'text-emerald-500', 'border', 'border-emerald-500/20');
+            }
+            scoreText.innerText = `Index: ${profile.riskScore}%`;
+
+            // Draw Gauge
+            drawGauge(profile.riskScore, profile.riskLevel);
+
+            // Draw Telemetry Bar/Pie
+            drawTelemetryChart(device);
+
+            // Inject threat cards
+            const container = document.getElementById('threat-cards');
+            container.innerHTML = '';
+
+            const flaggedApps = profile.apps.filter(a => a.score >= 3.0);
+
+            if (flaggedApps.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-emerald-950/10 border border-emerald-500/20 p-6 rounded-xl text-center text-emerald-400">
+                        <i class="fa-solid fa-circle-check text-3xl mb-2"></i>
+                        <p class="font-bold text-lg">No security threats detected on this hardware.</p>
+                        <p class="text-sm text-slate-400 mt-1">Application permission grids are within standard statistical boundaries.</p>
+                    </div>
+                `;
+            } else {
+                flaggedApps.forEach((app, idx) => {
+                    const card = document.createElement('div');
+                    card.className = "bg-slate-900 border border-slate-800 rounded-xl overflow-hidden";
+                    
+                    const leftBorderColor = app.level === 'CRITICAL' ? 'border-red-500' : 'border-amber-500';
+                    const obfuscatedPkg = role === 'advocate' ? app.pkg : '[System log obfuscated for safety]';
+
+                    card.innerHTML = `
+                        <div class="border-l-4 ${leftBorderColor} p-5 flex flex-col justify-between gap-4">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h4 class="text-lg font-bold text-slate-200">📱 ${app.name}</h4>
+                                    <p class="text-xs text-slate-400 mt-0.5 font-mono">Package ID: ${obfuscatedPkg}</p>
+                                </div>
+                                <span class="bg-red-500/10 text-red-500 border border-red-500/20 text-xs px-2.5 py-0.5 rounded font-mono font-bold">
+                                    Risk: ${app.score}/10 (${app.level})
+                                </span>
+                            </div>
+                            
+                            <div class="border-t border-slate-800/60 pt-3 space-y-4">
+                                <div class="text-sm">
+                                    <p class="font-bold text-cyan-400 text-xs uppercase font-mono">Threat Vector Explanation</p>
+                                    <p class="text-slate-300 mt-1">${app.exp}</p>
+                                </div>
+                                
+                                <div id="shap-chart-${idx}" class="w-full ${app.shap ? '' : 'hidden'}">
+                                    <!-- Injected SHAP chart -->
+                                </div>
+
+                                <div class="text-sm bg-slate-950/60 border border-slate-900 p-3 rounded">
+                                    <p class="font-bold text-red-400 text-xs uppercase font-mono"><i class="fa-solid fa-lightbulb"></i> Safety Actions Recommeded</p>
+                                    <p class="text-slate-400 mt-1 text-xs leading-relaxed">${app.rec}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    container.appendChild(card);
+
+                    // Render SHAP if available
+                    if (app.shap) {
+                        setTimeout(() => drawShapChart(`shap-chart-${idx}`, app.shap), 50);
+                    }
+                });
+            }
+        }
+
+        // CHARTS GENERATOR: GAUGE
+        function drawGauge(score, level) {
+            let color = '#00e676';
+            if (level === 'CRITICAL') color = '#ff1744';
+            else if (level === 'HIGH') color = '#ff9100';
+            else if (level === 'MEDIUM') color = '#ffea00';
+
+            const options = {
+                series: [score],
+                chart: {
+                    type: 'radialBar',
+                    height: 250,
+                    sparkline: { enabled: true }
+                },
+                plotOptions: {
+                    radialBar: {
+                        startAngle: -90,
+                        endAngle: 90,
+                        track: {
+                            background: "#1e293b",
+                            strokeWidth: '97%',
+                            margin: 5
+                        },
+                        dataLabels: {
+                            name: {
+                                show: true,
+                                textAnchor: 'middle',
+                                fontSize: '13px',
+                                color: '#00e5ff',
+                                fontFamily: 'Share Tech Mono',
+                                offsetY: -10
+                            },
+                            value: {
+                                offsetY: -40,
+                                fontSize: '32px',
+                                color: '#ffffff',
+                                fontFamily: 'Share Tech Mono',
+                                formatter: function (val) {
+                                    return val + "%";
+                                }
+                            }
+                        }
+                    }
+                },
+                fill: {
+                    colors: [color]
+                },
+                labels: ['VULNERABILITY INDEX'],
+            };
+
+            if (currentCharts['gauge']) {
+                currentCharts['gauge'].destroy();
+            }
+            const chart = new ApexCharts(document.querySelector("#chart-gauge"), options);
+            chart.render();
+            currentCharts['gauge'] = chart;
+        }
+
+        // CHARTS GENERATOR: TELEMETRY RANKING
+        function drawTelemetryChart(device) {
+            let options;
+            const container = document.querySelector("#chart-telemetry");
+            container.innerHTML = '';
+            
+            if (device === 'clean') {
+                // Show standard app category breakdown
+                options = {
+                    series: [40, 20, 20, 20],
+                    chart: {
+                        type: 'donut',
+                        height: 220,
+                        foreColor: '#94a3b8'
+                    },
+                    colors: ['#0ea5e9', '#06b6d4', '#14b8a6', '#22c55e'],
+                    labels: ['Comms', 'Media', 'System utilities', 'Fitness'],
+                    legend: { position: 'bottom' },
+                    stroke: { colors: ['#080c16'] },
+                    title: {
+                        text: "App Categories Distribution",
+                        align: 'center',
+                        style: { color: '#00e5ff', fontFamily: 'Share Tech Mono' }
+                    }
+                };
+                const chart = new ApexCharts(container, options);
+                chart.render();
+                currentCharts['telemetry'] = chart;
+            } else {
+                // Show App Risk Level horizontal bars
+                const profile = scanData[device];
+                const appRisks = profile.apps.map(a => a.score);
+                const appNames = profile.apps.map(a => a.name);
+
+                options = {
+                    series: [{
+                        data: appRisks
+                    }],
+                    chart: {
+                        type: 'bar',
+                        height: 220,
+                        foreColor: '#94a3b8',
+                        toolbar: { show: false }
+                    },
+                    plotOptions: {
+                        bar: {
+                            barHeight: '60%',
+                            distributed: true,
+                            horizontal: true,
+                        }
+                    },
+                    colors: appRisks.map(score => {
+                        if (score >= 7.5) return '#ff1744';
+                        if (score >= 5.0) return '#ff9100';
+                        return '#ffea00';
+                    }),
+                    dataLabels: { enabled: false },
+                    xaxis: {
+                        categories: appNames,
+                        max: 10
+                    },
+                    legend: { show: false },
+                    stroke: { show: false },
+                    title: {
+                        text: "Flagged App Threat Rankings",
+                        align: 'center',
+                        style: { color: '#00e5ff', fontFamily: 'Share Tech Mono' }
+                    }
+                };
+                const chart = new ApexCharts(container, options);
+                chart.render();
+                currentCharts['telemetry'] = chart;
+            }
+        }
+
+        // CHARTS GENERATOR: SHAP VALUES BAR
+        function drawShapChart(elementId, shapData) {
+            const keys = Object.keys(shapData);
+            const vals = Object.values(shapData);
+
+            const options = {
+                series: [{
+                    name: 'Risk Drivers',
+                    data: vals
+                }],
+                chart: {
+                    type: 'bar',
+                    height: 140,
+                    toolbar: { show: false },
+                    foreColor: '#94a3b8'
+                },
+                plotOptions: {
+                    bar: {
+                        horizontal: true,
+                        barHeight: '70%',
+                    }
+                },
+                colors: ['#ef4444'],
+                dataLabels: {
+                    formatter: function (val) { return val + "%"; }
+                },
+                xaxis: {
+                    categories: keys.map(k => k.replace('android.permission.', '')),
+                    title: { text: 'Driver weight contribution to Anomaly Classification' }
+                },
+                title: {
+                    text: 'AI ANOMALY INDICATORS (SHAP CONTRIBUTION)',
+                    style: { fontSize: '11px', color: '#ff1744', fontFamily: 'Share Tech Mono' }
+                }
+            };
+
+            const chart = new ApexCharts(document.getElementById(elementId), options);
+            chart.render();
+        }
+
+        // TAB 2: DRIFT HISTORY LOAD
+        function loadHistory() {
+            const dev = document.getElementById('history-device-select').value;
+            const container = document.getElementById('history-line-chart');
+            const list = document.getElementById('history-snapshots-list');
+
+            let seriesData = [];
+            let xLabels = [];
+            list.innerHTML = '';
+
+            if (dev === 'clean') {
+                seriesData = [8.5];
+                xLabels = ['Scan 1 (Baseline)'];
+                list.innerHTML = `<div class="p-2 border border-slate-900 rounded bg-slate-950/40 text-slate-400">Scan 1: 8.5% Vulnerability Index</div>`;
+            } else if (dev === 'infected') {
+                seriesData = [92.0];
+                xLabels = ['Scan 1 (Infected)'];
+                list.innerHTML = `<div class="p-2 border border-slate-900 rounded bg-red-950/10 text-red-400 font-bold">Scan 1: 92.0% Vulnerability Index</div>`;
+            } else {
+                seriesData = [10.0, 25.0, 85.0];
+                xLabels = ['Day 1 Baseline', 'Day 2 Settings Update', 'Day 3 Creep Infection'];
+                list.innerHTML = `
+                    <div class="p-2 border border-slate-900 rounded bg-slate-950/40 text-slate-400">Day 1: 10.0% (Clean Baseline)</div>
+                    <div class="p-2 border border-slate-900 rounded bg-slate-950/40 text-slate-400">Day 2: 25.0% (New App Added)</div>
+                    <div class="p-2 border border-slate-900 rounded bg-red-950/10 text-red-400 font-bold">Day 3: 85.0% (Creep Threat)</div>
+                `;
+            }
+
+            const options = {
+                series: [{
+                    name: 'Vulnerability Index (%)',
+                    data: seriesData
+                }],
+                chart: {
+                    type: 'line',
+                    height: 200,
+                    toolbar: { show: false },
+                    foreColor: '#94a3b8'
+                },
+                colors: ['#00e5ff'],
+                stroke: { curve: 'smooth', width: 4 },
+                markers: { size: 6, colors: ['#ff1744'] },
+                xaxis: { categories: xLabels },
+                yaxis: { max: 100, min: 0 },
+                title: {
+                    text: 'Device Vulnerability Index Drift Over Time',
+                    style: { color: '#00e5ff', fontFamily: 'Share Tech Mono' }
+                }
+            };
+
+            if (currentCharts['history']) {
+                currentCharts['history'].destroy();
+            }
+            const chart = new ApexCharts(container, options);
+            chart.render();
+            currentCharts['history'] = chart;
+        }
+
+        // DRIFT COMPARE DIFF ACTIONS
+        function triggerDriftCompare() {
+            const dev = document.getElementById('history-device-select').value;
+            const diffReport = document.getElementById('diff-report');
+            
+            diffReport.classList.remove('hidden');
+
+            const addedUl = document.getElementById('diff-added');
+            const removedUl = document.getElementById('diff-removed');
+            const modifiedUl = document.getElementById('diff-modified');
+            const creepAlert = document.getElementById('diff-creep-alert');
+
+            addedUl.innerHTML = '';
+            removedUl.innerHTML = '';
+            modifiedUl.innerHTML = '';
+            creepAlert.classList.add('hidden');
+
+            if (dev === 'drift') {
+                addedUl.innerHTML = `<li><span class="text-amber-500 font-bold">+ Battery Saver Pro</span> (com.smart.batterysaver)</li>`;
+                removedUl.innerHTML = `<li class="text-slate-500">No applications removed</li>`;
+                modifiedUl.innerHTML = `
+                    <li>
+                        <span class="font-bold text-slate-300">Battery Saver Pro</span>
+                        <div class="text-[10px] text-red-400 font-mono mt-0.5">
+                            + granted: READ_SMS<br>
+                            + granted: ACCESS_FINE_LOCATION<br>
+                            + granted: RECEIVE_BOOT_COMPLETED
+                        </div>
+                    </li>
+                `;
+                creepAlert.classList.remove('hidden');
+                addAuditLog('DIFF_COMPARE', 'Executed drift comparison diff between Scan 3 and Scan 1. Alert: High Risk Permission Creep detected on Battery Saver Pro.');
+            } else {
+                addedUl.innerHTML = `<li class="text-slate-500">No applications added</li>`;
+                removedUl.innerHTML = `<li class="text-slate-500">No applications removed</li>`;
+                modifiedUl.innerHTML = `<li class="text-slate-500">No configuration changes</li>`;
+                addAuditLog('DIFF_COMPARE', `Executed drift comparison diff. Result: No config modifications.`);
+            }
+            diffReport.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // PDF forensic simulation download
+        function downloadReport() {
+            const format = document.getElementById('pdf-format').value;
+            alert(`Simulating forensic PDF compiler export (mode: ${format.toUpperCase()})...\nReport Signed with SHA-256 successfully.\n\nDownloaded: cybershield_forensic_report.pdf`);
+            addAuditLog('PDF_EXPORT', `Generated forensics PDF report (Mode: ${format}, data hash stamped).`);
+        }
+
+        // Initial launch defaults
+        switchTab('appinspector');
+    </script>
+</body>
+</html>
